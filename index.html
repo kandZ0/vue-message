@@ -1,0 +1,112 @@
+<html>
+
+<head>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.4.1/semantic.min.css">
+</head>
+
+<body>
+
+  <div id="app" class="ui container">
+    <h1>Notification Center</h1>
+    
+    <!-- Примеры использования компонента -->
+    <div class="ui buttons">
+      <button @click="showInfo" class="ui info button">Info Message</button>
+      <button @click="showWarning" class="ui warning button">Warning Message</button>
+      <button @click="showError" class="ui negative button">Error Message</button>
+      <button @click="showSuccess" class="ui positive button">Success Message</button>
+    </div>
+    
+    <div style="margin-top: 20px;">
+      <notification-message 
+        v-if="showMessage"
+        :type="messageType"
+        :header="messageHeader"
+        :content="messageContent"
+        @close="closeMessage"
+      />
+    </div>
+  </div>
+
+  <!-- Template for Notification Message -->
+  <script type="text/x-template" id="notification-message-template">
+    <div :class="['ui', type, 'message']">
+      <i class="close icon" @click="$emit('close')"></i>
+      <div class="header">
+        {{ header }}
+      </div>
+      <p>{{ content }}</p>
+    </div>
+  </script>
+
+  <!-- Import Vue.js -->
+  <script src="https://unpkg.com/vue@3"></script>
+
+  <!-- Your JavaScript Code :) -->
+  <script>
+    // Регистрируем компонент уведомлений
+    const NotificationMessage = {
+      template: '#notification-message-template',
+      props: {
+        type: {
+          type: String,
+          default: 'info',
+          validator: (value) => ['info', 'warning', 'error', 'success'].includes(value)
+        },
+        header: {
+          type: String,
+          required: true
+        },
+        content: {
+          type: String,
+          required: true
+        }
+      }
+    };
+    
+    Vue.createApp({
+      components: {
+        'notification-message': NotificationMessage
+      },
+      data() {
+        return {
+          showMessage: false,
+          messageType: 'info',
+          messageHeader: '',
+          messageContent: ''
+        }
+      },
+      methods: {
+        showInfo() {
+          this.messageType = 'info';
+          this.messageHeader = 'Information';
+          this.messageContent = 'This is an informational message.';
+          this.showMessage = true;
+        },
+        showWarning() {
+          this.messageType = 'warning';
+          this.messageHeader = 'Warning';
+          this.messageContent = 'Please check your input before proceeding.';
+          this.showMessage = true;
+        },
+        showError() {
+          this.messageType = 'error';
+          this.messageHeader = 'Error Occurred';
+          this.messageContent = 'Something went wrong. Please try again.';
+          this.showMessage = true;
+        },
+        showSuccess() {
+          this.messageType = 'success';
+          this.messageHeader = 'Success!';
+          this.messageContent = 'Your action was completed successfully.';
+          this.showMessage = true;
+        },
+        closeMessage() {
+          this.showMessage = false;
+        }
+      }
+    }).mount('#app')
+  </script>
+</body>
+
+</html>
